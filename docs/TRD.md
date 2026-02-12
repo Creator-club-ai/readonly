@@ -248,6 +248,14 @@ interface CreateConnectionResponse {
   createdAt: string;
   // connectionString은 절대 반환하지 않음
 }
+
+### 4.3 데이터베이스 연결 문제 해결 (Troubleshooting)
+
+#### Supabase 연결 시 `ENOTFOUND` 에러
+Supabase의 Direct Connection 주소는 IPv6를 사용하므로 일부 환경에서 도메인 해제 에러가 발생할 수 있습니다. 이 경우 **Supavisor (Pooler)** 주소를 사용해야 합니다.
+- **포트**: 6543 (Transaction/Session mode)
+- **호스트 형태**: `*.pooler.supabase.com`
+- **SSL 옵션**: 반드시 `?sslmode=require`를 추가해야 할 수 있습니다.
 ```
 
 #### `GET /api/schema/:connectionId` — 스키마 조회
