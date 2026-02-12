@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Connection {
+  id                        String       @id @default(cuid())
+  name                      String
+  dbType                    String       @map("db_type")
+  encryptedConnectionString String       @map("encrypted_connection_string")
+  encryptionIv              String       @map("encryption_iv")
+  encryptionTag             String       @map("encryption_tag")
+  isActive                  Boolean      @default(true) @map("is_active")
+  lastConnectedAt           DateTime?    @map("last_connected_at")
+  createdAt                 DateTime     @default(now()) @map("created_at")
+
+  schemaCache  SchemaCache?
+  userMapping  UserMapping?
+
+  @@map("connections")
+}
+
+model SchemaCache {
+  id           String     @id @default(cuid())
+  connectionId String     @unique @map("connection_id")
+  schemaData   String     @map("schema_data")
+  cachedAt     DateTime   @default(now()) @map("cached_at")
+
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@map("schema_caches")
+}
+
+model UserMapping {
+  id              String  @id @default(cuid())
+  connectionId    String  @unique @map("connection_id")
+  tableName       String  @map("table_name")
+  idColumn        String  @map("id_column")
+  emailColumn     String? @map("email_column")
+  nameColumn      String? @map("name_column")
+  createdAtColumn String? @map("created_at_column")
+
+  connection      Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@map("user_mappings")
+}
